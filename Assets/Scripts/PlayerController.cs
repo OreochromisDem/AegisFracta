@@ -13,6 +13,9 @@ public class PlayerController : MonoBehaviour
 
     [Header("References")]
     public CharacterController controller;
+
+    public Transform playerModel;
+    private Transform cameraMainTransform;
     
     // Variável para armazenar a velocidade vertical (pulo/gravidade)
     private Vector3 velocity;
@@ -27,6 +30,20 @@ public class PlayerController : MonoBehaviour
         
         // Inicializa a classe de inputs gerada
         inputActions = new ();
+
+        if (Camera.main != null)
+        {
+            cameraMainTransform = Camera.main.transform;
+        }
+        else
+        {
+            Debug.LogError("No main camera found");
+        }
+
+        if (playerModel == null)
+        {
+            Debug.LogError("No player model found");
+        }
     }
     
     private void OnEnable()
@@ -54,31 +71,28 @@ public class PlayerController : MonoBehaviour
 
     private void HandleMovement()
     {
-        // Se não houver câmera principal, não faz nada para evitar erros
-        if (Camera.main == null) return;
+        if (Camera.main == null || playerModel == null) return;
 
-        Vector3 camForward = Camera.main.transform.forward;
-        Vector3 camRight = Camera.main.transform.right;
+        Vector3 camForward = cameraMainTransform.forward;
+        Vector3 camRight = cameraMainTransform.right;
 
-        // Mantém a direção plana no chão (ignora inclinação da câmera para cima/baixo)
-        camRight.y = 0;
         camForward.y = 0;
-        camRight.Normalize();
+        camRight.y = 0;
         camForward.Normalize();
-        
+        camRight.Normalize();
+
         Vector3 moveDir = camForward * moveInput.y + camRight * moveInput.x;
 
-        // Verifica se há movimento significativo
-        if (moveDir.magnitude > 0.1f)
+        controller.Move(moveDir * (moveSpeed * Time.deltaTime));
+
+        // Rotaciona apenas se houver movimento
+        if (moveDir.sqrMagnitude > 0.05f)
         {
-            // Rotação suave
             Quaternion targetRotation = Quaternion.LookRotation(moveDir);
-            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
-            
-            // Movimento
-            controller.Move(moveDir * (moveSpeed * Time.deltaTime));
+            transform.rotation = Quaternion.Slerp(playerModel.rotation, targetRotation, rotationSpeed * Time.deltaTime);
         }
     }
+
 
     private void ApplyGravity()
     {
