@@ -16,6 +16,9 @@ public class PlayerController : MonoBehaviour
 
     public Transform playerModel;
     private Transform cameraMainTransform;
+    private GameObject artifactNearMe;
+
+    [Header("Game State")] public bool hasArtifact = false;
     
     // Variável para armazenar a velocidade vertical (pulo/gravidade)
     private Vector3 velocity;
@@ -49,11 +52,13 @@ public class PlayerController : MonoBehaviour
     private void OnEnable()
     {
         inputActions.Player.Enable();
+        inputActions.Player.Interact.performed += TryInteract;
     }
 
     private void OnDisable()
     {
         inputActions.Player.Disable();
+        inputActions.Player.Interact.performed -= TryInteract;
     }
 
     void Update()
@@ -103,5 +108,46 @@ public class PlayerController : MonoBehaviour
         
         velocity.y += gravity * Time.deltaTime;
         controller.Move(velocity * Time.deltaTime);
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if(other.CompareTag("Artifact"))
+        {
+            artifactNearMe = other.gameObject;
+            Debug.Log("Você esta perto do artefato, pressione E para ativar");
+        }
+        if (other.CompareTag("Finish"))
+        {
+            if (hasArtifact == true)
+            {
+                Debug.Log("Mission OK");
+            }
+            else
+            {
+                Debug.Log("Acesso negado.");
+            }
+        }
+    }
+
+    private void OnTriggerExit(Collider other)
+    {
+        if (other.CompareTag("Artifact"))
+        {
+            artifactNearMe = null;
+            Debug.Log("Se afastou do artefato");
+        }
+    }
+
+    private void TryInteract(InputAction.CallbackContext context)
+    {
+        if(artifactNearMe == null) return;
+        
+        hasArtifact = true;
+        Debug.Log("Você coletou o artefato.");
+        
+        Destroy(artifactNearMe);
+        
+        artifactNearMe = null;
     }
 }
