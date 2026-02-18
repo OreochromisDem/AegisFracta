@@ -48,6 +48,13 @@ public class PlayerController : MonoBehaviour
             Debug.LogError("No player model found");
         }
     }
+
+    private void Start()
+    {
+        //Trava o mouse no centro da tela e esconde a setinha
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+    }
     
     private void OnEnable()
     {
