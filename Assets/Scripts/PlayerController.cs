@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 // Correção: Requer o CharacterController, não a própria classe
 [RequireComponent(typeof(CharacterController))]
@@ -14,9 +15,17 @@ public class PlayerController : MonoBehaviour
     [Header("References")]
     public CharacterController controller;
 
+    [Header("Health System")] 
+    public int maxHealth = 3;
+    public int currentHealth;
+    public Image[] heartImages;
+    
     public Transform playerModel;
     private Transform cameraMainTransform;
     private GameObject artifactNearMe;
+    public GameObject meleeHitbox;
+    public float attackDuration = 0.2f;
+    private bool isAttacking = false;
 
     [Header("Game State")] public bool hasArtifact = false;
     
@@ -29,6 +38,8 @@ public class PlayerController : MonoBehaviour
 
     private void Awake()
     {
+        currentHealth = maxHealth;
+        
         controller = GetComponent<CharacterController>();
         
         // Inicializa a classe de inputs gerada
@@ -60,12 +71,16 @@ public class PlayerController : MonoBehaviour
     {
         inputActions.Player.Enable();
         inputActions.Player.Interact.performed += TryInteract;
+
+        inputActions.Player.Attack.performed += TryAttack;
     }
 
     private void OnDisable()
     {
         inputActions.Player.Disable();
         inputActions.Player.Interact.performed -= TryInteract;
+
+        inputActions.Player.Attack.performed -= TryAttack;
     }
 
     void Update()
@@ -156,5 +171,58 @@ public class PlayerController : MonoBehaviour
         Destroy(artifactNearMe);
         
         artifactNearMe = null;
+    }
+
+    private void TryAttack(InputAction.CallbackContext context)
+    {
+        // Só ataca se não estivermos no meio de um ataque e se a Hitbox existir
+        if (!isAttacking && meleeHitbox != null)
+        {
+            isAttacking = true;
+            meleeHitbox.SetActive(true);
+            
+            Invoke(nameof(EndAttack),attackDuration);
+        }
+    }
+
+    private void EndAttack()
+    {
+        meleeHitbox.SetActive(false);
+        isAttacking = false;
+    }
+
+    public void TakeDamage(int damageAmount)
+    {
+        currentHealth -= damageAmount;
+        Debug.Log("Vida restante: " + currentHealth);
+
+        UpdateHealthUI();
+        
+        if (currentHealth <= 0)
+        {
+            Die();
+        }
+    }
+
+    private void Die()
+    {
+        Destroy(this.gameObject);
+    }
+    
+    private void UpdateHealthUI()
+    {
+       //Passa por todos os corações da nossa lista
+       for (int i = 0; i < heartImages.Length; i++)
+       {
+           if (i < currentHealth)
+           {
+               heartImages[i].enabled = true;
+           }
+           else
+           {
+               heartImages[i].enabled= false;
+           }
+       }
+        
     }
 }
