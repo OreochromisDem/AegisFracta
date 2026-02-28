@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 // Correção: Requer o CharacterController, não a própria classe
 [RequireComponent(typeof(CharacterController))]
@@ -19,6 +20,11 @@ public class PlayerController : MonoBehaviour
     public int maxHealth = 3;
     public int currentHealth;
     public Image[] heartImages;
+
+    [Header("UI Settings")]
+    public GameObject interactUI;
+    public GameObject winPanel;
+    public GameObject gameOverPanel;
     
     public Transform playerModel;
     private Transform cameraMainTransform;
@@ -137,6 +143,8 @@ public class PlayerController : MonoBehaviour
         if(other.CompareTag("Artifact"))
         {
             artifactNearMe = other.gameObject;
+            
+            if(interactUI != null) interactUI.SetActive(true);
             Debug.Log("Você esta perto do artefato, pressione E para ativar");
         }
         if (other.CompareTag("Finish"))
@@ -144,6 +152,8 @@ public class PlayerController : MonoBehaviour
             if (hasArtifact == true)
             {
                 Debug.Log("Mission OK");
+                if(winPanel != null) winPanel.SetActive(true);
+                EndGame();
             }
             else
             {
@@ -157,6 +167,7 @@ public class PlayerController : MonoBehaviour
         if (other.CompareTag("Artifact"))
         {
             artifactNearMe = null;
+            if(interactUI != null) interactUI.SetActive(false);
             Debug.Log("Se afastou do artefato");
         }
     }
@@ -167,6 +178,8 @@ public class PlayerController : MonoBehaviour
         
         hasArtifact = true;
         Debug.Log("Você coletou o artefato.");
+        
+        if(interactUI != null) interactUI.SetActive(false);
         
         Destroy(artifactNearMe);
         
@@ -201,12 +214,14 @@ public class PlayerController : MonoBehaviour
         if (currentHealth <= 0)
         {
             Die();
+            
         }
     }
 
     private void Die()
     {
-        Destroy(this.gameObject);
+        if(gameOverPanel != null) gameOverPanel.SetActive(true);
+        EndGame();
     }
     
     private void UpdateHealthUI()
@@ -224,5 +239,21 @@ public class PlayerController : MonoBehaviour
            }
        }
         
+    }
+
+    private void EndGame()
+    {
+        Time.timeScale = 0;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
+        this.enabled = false;
+    }
+
+    public void RestartGame()
+    {
+        Time.timeScale = 1f;
+        
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 }
