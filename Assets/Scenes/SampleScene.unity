@@ -402,6 +402,15 @@ MonoBehaviour:
   - {fileID: 1228061632}
   - {fileID: 5378111}
   - {fileID: 174727504}
+  dashSpeed: 15
+  dashDuration: 0.3
+  dashStaminaCost: 50
+  maxStamina: 100
+  currentStamina: 0
+  staminaRegenRate: 20
+  StaminaBarFill: {fileID: 1572906657}
+  timeToRegenOneHeart: 5
+  delayAfterDamage: 3
   interactUI: {fileID: 8193628}
   winPanel: {fileID: 461952333}
   gameOverPanel: {fileID: 1453560991}

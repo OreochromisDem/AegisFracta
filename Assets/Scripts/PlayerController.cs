@@ -20,6 +20,30 @@ public class PlayerController : MonoBehaviour
     public int maxHealth = 3;
     public int currentHealth;
     public Image[] heartImages;
+    
+    [Header("Dash Settings")]
+    public float dashSpeed = 15f;
+    public float dashDuration = 0.5f;
+    public float dashStaminaCost = 50f;
+    private bool isDashing = false;
+    private float dashTimer = 0f;
+    private Vector3 dashDirection;
+
+    [Header("Stamina System")] 
+    public float maxStamina = 100f;
+    public float currentStamina;
+    public float staminaRegenRate = 20f;
+    public Image StaminaBarFill;
+
+    [Header("Regenation Settings")] 
+    public float timeToRegenOneHeart = 5f;
+    public float delayAfterDamage = 3;
+    private float lastDamageTime = 0f;
+    private float healthRegenTimer = 0f;
+    
+    
+        
+    
 
     [Header("UI Settings")]
     public GameObject interactUI;
@@ -45,6 +69,7 @@ public class PlayerController : MonoBehaviour
     private void Awake()
     {
         currentHealth = maxHealth;
+        currentStamina = maxStamina;
         
         controller = GetComponent<CharacterController>();
         
@@ -79,6 +104,7 @@ public class PlayerController : MonoBehaviour
         inputActions.Player.Interact.performed += TryInteract;
 
         inputActions.Player.Attack.performed += TryAttack;
+        inputActions.Player.Dash.performed += TryDash;
     }
 
     private void OnDisable()
@@ -87,6 +113,7 @@ public class PlayerController : MonoBehaviour
         inputActions.Player.Interact.performed -= TryInteract;
 
         inputActions.Player.Attack.performed -= TryAttack;
+        inputActions.Player.Dash.performed -= TryDash;
     }
 
     void Update()
@@ -94,6 +121,7 @@ public class PlayerController : MonoBehaviour
         ReadInput();
         HandleMovement();
         ApplyGravity();
+        HandleRegeneration();
     }
 
     private void ReadInput()
@@ -105,6 +133,20 @@ public class PlayerController : MonoBehaviour
     private void HandleMovement()
     {
         if (Camera.main == null || playerModel == null) return;
+
+        if (isDashing)
+        {
+            //Empura o personagem na direção do dash
+            controller.Move(dashDirection * (dashSpeed * Time.deltaTime));
+            
+            dashTimer -= Time.deltaTime;
+
+            if (dashTimer <= 0)
+            {
+                isDashing = false;
+            }
+            return;
+        }
 
         Vector3 camForward = cameraMainTransform.forward;
         Vector3 camRight = cameraMainTransform.right;
@@ -198,6 +240,32 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    private void TryDash(InputAction.CallbackContext context)
+    {
+        if(!isDashing && currentStamina >= dashStaminaCost)
+        {
+            currentStamina -= dashStaminaCost;
+            isDashing = true;
+            dashTimer = dashDuration;
+            
+            //Calcula a direção baseada na camera
+            Vector3 camForward = cameraMainTransform.forward;
+            Vector3 camRight = cameraMainTransform.right;
+            camForward.y = 0; camRight.y = 0;
+            camForward.Normalize(); camRight.Normalize();
+            
+            Vector3 moveDir = camForward * moveInput.y + camRight * moveInput.x;
+            if (moveDir.magnitude > 0.1f)
+            {
+                dashDirection = moveDir.normalized;
+            }
+            else
+            {
+                dashDirection = playerModel.forward;
+            }
+        }
+    }
+
     private void EndAttack()
     {
         meleeHitbox.SetActive(false);
@@ -209,12 +277,49 @@ public class PlayerController : MonoBehaviour
         currentHealth -= damageAmount;
         Debug.Log("Vida restante: " + currentHealth);
 
+        lastDamageTime = Time.time;
+        healthRegenTimer = 0f;
+        
+
         UpdateHealthUI();
         
         if (currentHealth <= 0)
         {
             Die();
             
+        }
+    }
+
+    private void HandleRegeneration()
+    {
+        //Stamina Regen
+        if (currentStamina < maxStamina)
+        {
+            currentStamina += staminaRegenRate *  Time.deltaTime;
+            if(currentStamina > maxStamina) currentStamina = maxStamina;
+            
+            //Atualiza a barra no ecra
+            if (StaminaBarFill != null)
+            {
+                StaminaBarFill.fillAmount = currentStamina / maxStamina;
+            }
+        }
+        
+        //Health Regen
+        if (currentHealth < maxHealth && currentHealth > 0)
+        {
+            if (Time.time >= lastDamageTime + delayAfterDamage)
+            {
+                healthRegenTimer += Time.deltaTime;
+
+                if (healthRegenTimer >= timeToRegenOneHeart)
+                {
+                    currentHealth++;
+                    UpdateHealthUI();
+                    
+                    healthRegenTimer = 0f;
+                }
+            }
         }
     }
 
