@@ -133,21 +133,24 @@ public class PlayerController : MonoBehaviour
     private void HandleMovement()
     {
         if (Camera.main == null || playerModel == null) return;
-
-        if (isDashing)
+        if (!isAttacking)
         {
-            //Empura o personagem na direção do dash
-            controller.Move(dashDirection * (dashSpeed * Time.deltaTime));
-            
-            dashTimer -= Time.deltaTime;
-
-            if (dashTimer <= 0)
+            if (isDashing)
             {
-                isDashing = false;
-            }
-            return;
-        }
+                //Empura o personagem na direção do dash
+                controller.Move(dashDirection * (dashSpeed * Time.deltaTime));
+            
+                dashTimer -= Time.deltaTime;
 
+                if (dashTimer <= 0)
+                {
+                    isDashing = false;
+                }
+                return;
+            }
+
+        }
+       
         Vector3 camForward = cameraMainTransform.forward;
         Vector3 camRight = cameraMainTransform.right;
 
@@ -231,7 +234,7 @@ public class PlayerController : MonoBehaviour
     private void TryAttack(InputAction.CallbackContext context)
     {
         // Só ataca se não estivermos no meio de um ataque e se a Hitbox existir
-        if (!isAttacking && meleeHitbox != null)
+        if (!isAttacking && !isDashing && meleeHitbox != null)
         {
             isAttacking = true;
             meleeHitbox.SetActive(true);
