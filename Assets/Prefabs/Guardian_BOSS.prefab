@@ -13,8 +13,8 @@ GameObject:
   - component: {fileID: 7757359633979927077}
   - component: {fileID: 725207459169875474}
   - component: {fileID: 6220077098496552199}
-  - component: {fileID: 7122054621474540703}
   - component: {fileID: -6964618960209057306}
+  - component: {fileID: 4592731913299843062}
   m_Layer: 0
   m_Name: Guardian_BOSS
   m_TagString: Enemy
@@ -109,11 +109,11 @@ CapsuleCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.5000001
+  m_Radius: 1.2
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0.000000059604645, y: 0, z: -0.00000008940697}
@@ -139,23 +139,6 @@ NavMeshAgent:
   m_BaseOffset: 1
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
---- !u!114 &7122054621474540703
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1677669427613183462}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2872dcad0ac9b874cbfecb2702cdfb95, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GuardianAI
-  player: {fileID: 0}
-  visionRange: 10
-  attackRange: 1.5
-  damage: 1
-  attackCooldown: 1.5
 --- !u!114 &-6964618960209057306
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -169,3 +152,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
   maxHealth: 10
+--- !u!114 &4592731913299843062
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1677669427613183462}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10ce389f0cc73ce45a8b83bf411e57f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MiniBossAI
+  player: {fileID: 0}
+  damage: 2
+  chargeRange: 8
+  windUpTime: 1
+  chargeSpeed: 20
+  chargeDuration: 0.5
+  cooldownTime: 2
