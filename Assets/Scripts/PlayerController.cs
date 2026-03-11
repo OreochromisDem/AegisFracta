@@ -164,7 +164,7 @@ public class PlayerController : MonoBehaviour
         controller.Move(moveDir * (moveSpeed * Time.deltaTime));
 
         // Rotaciona apenas se houver movimento
-        if (moveDir.sqrMagnitude > 0.05f)
+        if (!isAttacking && moveDir.sqrMagnitude > 0.05f)
         {
             Quaternion targetRotation = Quaternion.LookRotation(moveDir);
             transform.rotation = Quaternion.Slerp(playerModel.rotation, targetRotation, rotationSpeed * Time.deltaTime);
@@ -236,6 +236,16 @@ public class PlayerController : MonoBehaviour
         // Só ataca se não estivermos no meio de um ataque e se a Hitbox existir
         if (!isAttacking && !isDashing && meleeHitbox != null)
         {
+            Vector3 camForward = cameraMainTransform.forward;
+            camForward.y = 0;
+            camForward.Normalize();
+
+            if (camForward != Vector3.zero)
+            {
+                playerModel.rotation = Quaternion.LookRotation(camForward);
+                
+            }
+            
             isAttacking = true;
             meleeHitbox.SetActive(true);
             
