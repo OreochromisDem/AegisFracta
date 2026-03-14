@@ -40,6 +40,15 @@ public class PlayerController : MonoBehaviour
     public float delayAfterDamage = 3;
     private float lastDamageTime = 0f;
     private float healthRegenTimer = 0f;
+
+    [Header("Rogue Lite level System")] 
+    public int currentLevel = 1;
+
+    public int currentXP = 0;
+    
+    public int xpToNextLevel = 5;
+    
+    public UpgradeManager upgradeManager;
     
     
         
@@ -341,8 +350,8 @@ public class PlayerController : MonoBehaviour
         if(gameOverPanel != null) gameOverPanel.SetActive(true);
         EndGame();
     }
-    
-    private void UpdateHealthUI()
+
+    public void UpdateHealthUI()
     {
        //Passa por todos os corações da nossa lista
        for (int i = 0; i < heartImages.Length; i++)
@@ -373,5 +382,30 @@ public class PlayerController : MonoBehaviour
         Time.timeScale = 1f;
         
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
+
+    public void GainXP(int amount)
+    {
+        currentXP += amount;
+        Debug.Log($"XP: {currentXP} / {xpToNextLevel}");
+
+        if (currentXP >= xpToNextLevel)
+        {
+            LevelUp();
+        }
+    }
+
+    private void LevelUp()
+    {
+        currentXP -= xpToNextLevel;
+        currentLevel++;
+        xpToNextLevel += 3;
+
+        Debug.Log($"Level UP! Nivel:{currentLevel}");
+
+        if (upgradeManager != null)
+        {
+            upgradeManager.ShowUpgradeScreen();
+        }
     }
 }

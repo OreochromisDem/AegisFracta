@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class EnemyHealth : MonoBehaviour
 {
+    public GameObject xpOrbPrefab;
 
     [Header("Atributos")] 
     public int maxHealth = 1;
@@ -28,6 +29,11 @@ public class EnemyHealth : MonoBehaviour
         if (spawner != null)
         {
             spawner.MinionDied();
+        }
+
+        if (xpOrbPrefab != null)
+        {
+            Instantiate(xpOrbPrefab,transform.position,Quaternion.identity);
         }
         
         Destroy(gameObject);

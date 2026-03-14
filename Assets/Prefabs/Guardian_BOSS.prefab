@@ -151,6 +151,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5473fe54aa1279343b06604cfe7fa629, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
+  xpOrbPrefab: {fileID: 1281104751401147746, guid: 7a3c67d73db709246904f016e08d75eb, type: 3}
   maxHealth: 10
 --- !u!114 &4592731913299843062
 MonoBehaviour:
