@@ -49,6 +49,8 @@ public class PlayerController : MonoBehaviour
     public int xpToNextLevel = 5;
     
     public UpgradeManager upgradeManager;
+
+    public Image xpBarFill;
     
     
         
@@ -365,6 +367,14 @@ public class PlayerController : MonoBehaviour
                heartImages[i].enabled= false;
            }
        }
+    }
+    
+    public void UpdateXpUI()
+    {
+        if (xpBarFill != null)
+        {
+            xpBarFill.fillAmount = (float)currentXP / xpToNextLevel;
+        }
         
     }
 
@@ -388,6 +398,8 @@ public class PlayerController : MonoBehaviour
     {
         currentXP += amount;
         Debug.Log($"XP: {currentXP} / {xpToNextLevel}");
+        
+        UpdateXpUI();
 
         if (currentXP >= xpToNextLevel)
         {
@@ -400,6 +412,8 @@ public class PlayerController : MonoBehaviour
         currentXP -= xpToNextLevel;
         currentLevel++;
         xpToNextLevel += 3;
+        
+        UpdateXpUI();
 
         Debug.Log($"Level UP! Nivel:{currentLevel}");
 
