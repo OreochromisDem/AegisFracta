@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using TMPro;
 
 // Correção: Requer o CharacterController, não a própria classe
 [RequireComponent(typeof(CharacterController))]
@@ -53,6 +54,10 @@ public class PlayerController : MonoBehaviour
     public Image xpBarFill;
     
     
+    [Header("Core loop - Extraction")]
+    public GameObject artifactPrefab;
+    public Transform[] artifactSpawnPoints;
+    public int currentWave = 1;
         
     
 
@@ -60,6 +65,7 @@ public class PlayerController : MonoBehaviour
     public GameObject interactUI;
     public GameObject winPanel;
     public GameObject gameOverPanel;
+    public TextMeshProUGUI gameOverText;
     
     public Transform playerModel;
     private Transform cameraMainTransform;
@@ -107,6 +113,8 @@ public class PlayerController : MonoBehaviour
         //Trava o mouse no centro da tela e esconde a setinha
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
+        
+        RespawnArtifact();
     }
     
     private void OnEnable()
@@ -207,9 +215,24 @@ public class PlayerController : MonoBehaviour
         {
             if (hasArtifact == true)
             {
-                Debug.Log("Mission OK");
-                if(winPanel != null) winPanel.SetActive(true);
-                EndGame();
+                hasArtifact = false;
+                currentWave++;
+                Debug.Log($"Extraction OK, Starting new wave {currentWave}");
+                
+                
+                //Horda
+                EnemySpawner spawner = FindObjectOfType<EnemySpawner>();
+                if (spawner != null)
+                {
+                    spawner.maxMinionsOnScreen += 3;
+                    if(spawner.timeBetweenSpawns > 1f) spawner.timeBetweenSpawns -= 0.5f;
+                }
+                
+                //Loop
+                RespawnArtifact();
+                
+                int xpFaltante = xpToNextLevel - currentXP;
+                GainXP(xpFaltante);
             }
             else
             {
@@ -225,6 +248,16 @@ public class PlayerController : MonoBehaviour
             artifactNearMe = null;
             if(interactUI != null) interactUI.SetActive(false);
             Debug.Log("Se afastou do artefato");
+        }
+    }
+
+    private void RespawnArtifact()
+    {
+        if (artifactPrefab != null && artifactSpawnPoints.Length > 0)
+        {
+            int randomIndex = UnityEngine.Random.Range(0, artifactSpawnPoints.Length);
+            
+            Instantiate(artifactPrefab, artifactSpawnPoints[randomIndex].position, Quaternion.identity);
         }
     }
 
@@ -350,6 +383,11 @@ public class PlayerController : MonoBehaviour
     private void Die()
     {
         if(gameOverPanel != null) gameOverPanel.SetActive(true);
+        if (gameOverText != null)
+        {
+            gameOverText.text = "Você morreu! \n\nWave :" + (currentWave - 1);
+        }
+        
         EndGame();
     }
 
