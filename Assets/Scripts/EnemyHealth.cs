@@ -6,7 +6,7 @@ public class EnemyHealth : MonoBehaviour
 
     [Header("Atributos")] 
     public int maxHealth = 1;
-    private int currentHealth;
+    public int currentHealth;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {

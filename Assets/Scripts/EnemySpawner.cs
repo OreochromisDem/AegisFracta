@@ -4,6 +4,7 @@ public class EnemySpawner : MonoBehaviour
 {
     [Header("Config de horda")] 
     public GameObject minionPrefab;
+    public GameObject bossPrefab;
     public Transform[] spawnPoints;
     public float timeBetweenSpawns = 3f;
     public int maxMinionsOnScreen = 10;
@@ -39,6 +40,16 @@ public class EnemySpawner : MonoBehaviour
     public void MinionDied()
     {
         currentMinions--;
+    }
+
+    public void SpawnBoss()
+    {
+        if(bossPrefab == null || spawnPoints.Length == 0) return;
+        
+        int randomIndex = Random.Range(0,spawnPoints.Length);
+        Transform chosenPoint = spawnPoints[randomIndex];
+        
+        Instantiate(bossPrefab,chosenPoint.position, chosenPoint.rotation);
     }
 
     // Update is called once per frame

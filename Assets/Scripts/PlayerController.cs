@@ -52,6 +52,8 @@ public class PlayerController : MonoBehaviour
     public UpgradeManager upgradeManager;
 
     public Image xpBarFill;
+
+    public float magnetRadius = 3f;
     
     
     [Header("Core loop - Extraction")]
@@ -226,6 +228,11 @@ public class PlayerController : MonoBehaviour
                 {
                     spawner.maxMinionsOnScreen += 3;
                     if(spawner.timeBetweenSpawns > 1f) spawner.timeBetweenSpawns -= 0.5f;
+
+                    if (currentWave >= 3)
+                    {
+                        spawner.SpawnBoss();
+                    }
                 }
                 
                 //Loop

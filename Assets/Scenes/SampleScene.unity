@@ -593,6 +593,7 @@ MonoBehaviour:
   xpToNextLevel: 5
   upgradeManager: {fileID: 874092776}
   xpBarFill: {fileID: 1394854762}
+  magnetRadius: 3
   artifactPrefab: {fileID: 3254446267593596040, guid: b2e5a62e699a3dc4ba242b904980079f, type: 3}
   artifactSpawnPoints:
   - {fileID: 781030904}
@@ -2388,6 +2389,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawner
   minionPrefab: {fileID: 1677669427613183462, guid: 37bfb2d0bf637644da630900d1532682, type: 3}
+  bossPrefab: {fileID: 1677669427613183462, guid: 246c326d8acb9744b8e2f704e8192d8b, type: 3}
   spawnPoints:
   - {fileID: 759737479}
   - {fileID: 520647133}

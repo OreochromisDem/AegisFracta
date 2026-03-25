@@ -45,6 +45,28 @@ public class MiniBossAI : MonoBehaviour
         {
             playerScript = player.GetComponent<PlayerController>();
         }
+
+        if (playerScript != null)
+        {
+            int wave = playerScript.currentWave;
+
+            if (wave >= 3)
+            {
+                int scaleFactor = wave - 3;
+                
+                damage += (scaleFactor/2);
+
+                EnemyHealth myHealth = GetComponent<EnemyHealth>();
+                if (myHealth != null)
+                {
+                    myHealth.maxHealth += (scaleFactor * 3);
+                    myHealth.currentHealth += myHealth.maxHealth;
+                }
+                
+                chargeSpeed += scaleFactor;
+            }
+        }
+        
         
     }
 
