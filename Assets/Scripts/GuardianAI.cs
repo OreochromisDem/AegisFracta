@@ -4,25 +4,34 @@ using UnityEngine.AI;
 
 public class GuardianAI : MonoBehaviour
 {
+    public enum AIState { Patrol, Chase, Attack }
+    public AIState currentState = AIState.Patrol;
+    
     [Header("IA configs")]
-    public Transform player; // Referencia de quem Guardian ira seguir
+    public Transform player;
 
-    public float visionRange = 10f; //  Distancia para ele começar a correr atras
+    public float visionRange = 10f; 
     public float attackRange = 1.5f;
 
+    [Header("Patrol Settings")] 
+    public float patrolRadius = 8f;
+    public float patrolWaitTime = 2f;
+    private float waitTimer = 0f;
+    private Vector3 startPosition;
+    
     [Header("Combat")] 
     public int damage = 1;
     public float attackCooldown = 1.5f;
     private float lastAttackTime = 0f;
+    
     private PlayerController playerScript;
     private NavMeshAgent agent;
     
-    
-    
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         agent = GetComponent<NavMeshAgent>();
+
+        startPosition = transform.position;
 
         if (player == null)
         {
@@ -33,13 +42,13 @@ public class GuardianAI : MonoBehaviour
         {
             playerScript = player.GetComponent<PlayerController>();
         }
-        
+
+        SetNewPatrolDestination();
     }
 
-    // Update is called once per frame
     void Update()
     {
-        if (player ==null || playerScript! == null) return;
+        if (player == null || playerScript == null) return;
 
         if (!playerScript.enabled)
         {
@@ -47,42 +56,101 @@ public class GuardianAI : MonoBehaviour
             return;
         }
         
-        //Calcula a distancia exata entre o guardian e o Playeer
         float distanceToPlayer = Vector3.Distance(transform.position, player.position);
+
+        switch (currentState)
+        {
+            case AIState.Patrol:
+                PatrolBehavior(distanceToPlayer);
+                break;
+            case AIState.Chase:
+                ChaseBehavior(distanceToPlayer);
+                break;
+            case AIState.Attack:
+                AttackBehavior(distanceToPlayer);
+                break;
+        }
+    }
+
+    
+    private void PatrolBehavior(float distanceToPlayer)
+    {
+        agent.isStopped = false;
         
-        //Case 1:
+        // Detecta se o jogador entrou na visão
+        if (distanceToPlayer <= visionRange)
+        {
+            currentState = AIState.Chase;
+            return;
+        }
+        
+        
+        if (!agent.pathPending && agent.remainingDistance <= agent.stoppingDistance)
+        {
+            waitTimer += Time.deltaTime;
+
+            if (waitTimer >= patrolWaitTime)
+            {
+                SetNewPatrolDestination();
+                waitTimer = 0f; // Zera o cronômetro para a próxima parada
+            }
+        }
+    }
+    
+    private void ChaseBehavior(float distanceToPlayer)
+    {
+        agent.isStopped = false;
+        agent.SetDestination(player.position);
+        
+        // Se o jogador sair da visão, desiste e volta a patrol
+        if (distanceToPlayer > visionRange)
+        {
+            currentState = AIState.Patrol;
+            SetNewPatrolDestination();
+            return;
+        }
+        
+        // Se chegar perto, muda o estado para ataque
         if (distanceToPlayer <= attackRange)
         {
-            agent.isStopped = true;
+            currentState = AIState.Attack;
+        }
+    }
 
-            //Verifica se ja passou tempo suficiente desde o ultimo golpe
-            if (Time.time >= lastAttackTime + attackCooldown)
-            {
-                AttackPlayer();
-            }
-            Debug.Log("Se lascou");
-            
-            //Adicionamos restart ou fim depois aqui.
-        }
-        //Case: 2 Player entra no campo de visão
-        else if (distanceToPlayer <= visionRange)
+    private void AttackBehavior(float distanceToPlayer)
+    {
+        agent.isStopped = true;
+        
+        // Se o jogador usar o dash e sair do alcance, volta a perseguir
+        if (distanceToPlayer > attackRange)
         {
-            agent.isStopped = false;
-            agent.SetDestination(player.position); //Manda a IA para a posição do player.
-        }
-        else
-        {
-            agent.isStopped = true;// Desliga o motor para o mesmo não andar atoa.
+            currentState = AIState.Chase;
+            return;
         }
         
+        // Bate se o cooldown permitir
+        if (Time.time >= lastAttackTime + attackCooldown)
+        {
+            AttackPlayer();
+        }
+    }
+
+    private void SetNewPatrolDestination()
+    {
+        Vector3 randomDirection = Random.insideUnitSphere * patrolRadius;
+        randomDirection += startPosition;
+
+        NavMeshHit hit;
+        
+        if (NavMesh.SamplePosition(randomDirection, out hit, patrolRadius, 1))
+        {
+            agent.SetDestination(hit.position);
+        }
     }
 
     private void AttackPlayer()
     {
-        //Avisa para o player, TOMA DANO
         playerScript.TakeDamage(damage);
-
-        //Reseta o cronometro.
         lastAttackTime = Time.time;
     }
 
@@ -93,5 +161,11 @@ public class GuardianAI : MonoBehaviour
 
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(transform.position, attackRange);
+        
+        if (Application.isPlaying)
+        {
+            Gizmos.color = Color.green;
+            Gizmos.DrawWireSphere(startPosition, patrolRadius);
+        }
     }
 }
