@@ -13,6 +13,14 @@ public class PlayerController : MonoBehaviour
     public float moveSpeed = 5f;
     public float rotationSpeed = 10f;
     public float gravity = -9.81f;
+    
+    [Header("Áudio")]
+    public AudioSource audioSource;
+    public AudioClip attackSound;
+    public AudioClip footstepSound;
+    public AudioSource bgmSource;
+    public float stepInterval = 0.2f;
+    private float stepTimer = 0f;
 
     [Header("References")]
     public CharacterController controller;
@@ -184,11 +192,37 @@ public class PlayerController : MonoBehaviour
 
         controller.Move(moveDir * (moveSpeed * Time.deltaTime));
 
+        if (moveDir.magnitude > 0.1f && !isAttacking)
+        {
+            stepTimer -= Time.deltaTime;
+
+            if (stepTimer <= 0f)
+            {
+                if (audioSource != null && footstepSound != null)
+                {
+                    audioSource.pitch = UnityEngine.Random.Range(0.8f, 1.2f);
+                    
+                    audioSource.PlayOneShot(footstepSound, 0.4f);
+                }
+                stepTimer = stepInterval;
+            }
+        }
+        else
+        {
+            if (stepTimer <= 0.15f)
+            {
+                stepTimer = 0.15f;
+            }
+
+            if (audioSource != null) audioSource.pitch = 1f;
+
+        }
+
         // Rotaciona apenas se houver movimento
         if (!isAttacking && moveDir.sqrMagnitude > 0.05f)
         {
             Quaternion targetRotation = Quaternion.LookRotation(moveDir);
-            transform.rotation = Quaternion.Slerp(playerModel.rotation, targetRotation, rotationSpeed * Time.deltaTime);
+            playerModel.rotation = Quaternion.Slerp(playerModel.rotation, targetRotation, rotationSpeed * Time.deltaTime);
         }
     }
 
@@ -298,6 +332,11 @@ public class PlayerController : MonoBehaviour
             }
             
             isAttacking = true;
+            if (audioSource != null && attackSound != null)
+            {
+                audioSource.PlayOneShot(attackSound, 0.8f);
+            }
+            
             meleeHitbox.SetActive(true);
             
             Invoke(nameof(EndAttack),attackDuration);
@@ -389,6 +428,7 @@ public class PlayerController : MonoBehaviour
 
     private void Die()
     {
+        if(bgmSource != null) bgmSource.Stop();
         if(gameOverPanel != null) gameOverPanel.SetActive(true);
         if (gameOverText != null)
         {
