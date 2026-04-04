@@ -159,6 +159,8 @@ public class MiniBossAI : MonoBehaviour
         
         if(audioSource != null && roarSound != null) audioSource.PlayOneShot(roarSound,1f);
         
+        if(GameJuice.instance != null) GameJuice.instance.TriggerShake(0.5f);
+        
         Vector3 targetDirection = (player.position - transform.position).normalized;
         transform.rotation = Quaternion.LookRotation(new Vector3(targetDirection.x, 0, targetDirection.z));
         

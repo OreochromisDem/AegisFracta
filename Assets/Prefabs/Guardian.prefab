@@ -151,9 +151,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2872dcad0ac9b874cbfecb2702cdfb95, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GuardianAI
+  currentState: 0
   player: {fileID: 0}
   visionRange: 10
   attackRange: 1.5
+  patrolRadius: 8
+  patrolWaitTime: 2
   damage: 1
   attackCooldown: 1.5
 --- !u!114 &-597235054750385904
@@ -169,4 +172,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
   xpOrbPrefab: {fileID: 1281104751401147746, guid: 7a3c67d73db709246904f016e08d75eb, type: 3}
+  enemyRenderer: {fileID: 7757359633979927077}
   maxHealth: 1
+  currentHealth: 0

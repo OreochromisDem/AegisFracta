@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using TMPro;
-
+using System.Collections;
 // Correção: Requer o CharacterController, não a própria classe
 [RequireComponent(typeof(CharacterController))]
 public class PlayerController : MonoBehaviour
@@ -81,8 +81,10 @@ public class PlayerController : MonoBehaviour
     private Transform cameraMainTransform;
     private GameObject artifactNearMe;
     public GameObject meleeHitbox;
+    public Transform attackPivot;
     public float attackDuration = 0.2f;
     private bool isAttacking = false;
+    public TrailRenderer weaponTrail;
 
     [Header("Game State")] public bool hasArtifact = false;
     
@@ -319,7 +321,7 @@ public class PlayerController : MonoBehaviour
     private void TryAttack(InputAction.CallbackContext context)
     {
         // Só ataca se não estivermos no meio de um ataque e se a Hitbox existir
-        if (!isAttacking && !isDashing && meleeHitbox != null)
+        if (!isAttacking && !isDashing && meleeHitbox != null && attackPivot != null)
         {
             Vector3 camForward = cameraMainTransform.forward;
             camForward.y = 0;
@@ -336,11 +338,50 @@ public class PlayerController : MonoBehaviour
             {
                 audioSource.PlayOneShot(attackSound, 0.8f);
             }
-            
-            meleeHitbox.SetActive(true);
-            
-            Invoke(nameof(EndAttack),attackDuration);
+
+            if (weaponTrail != null)
+            {
+                weaponTrail.Clear();
+                weaponTrail.emitting = true;
+            }
+
+            StartCoroutine(SwingHitbox());
+
         }
+    }
+
+    private IEnumerator SwingHitbox()
+    {
+        float timePassed = 0f;
+        
+        //Posição inicial, o braço atras na direita
+        Quaternion startRot = Quaternion.Euler(0, 90f, 0);
+        
+        //Posição final : o braço cruzando para a esquerda
+        Quaternion endRot = Quaternion.Euler(0, -90f, 0);
+        
+        //Prepara o ataque garantindo que o eixo esta na posição inicial
+        attackPivot.localRotation = startRot;
+        meleeHitbox.SetActive(true);
+        
+        //Faz o movimento de varredura durar exatos attackDuration
+        while (timePassed < attackDuration)
+        {
+            timePassed += Time.deltaTime;
+            float percent = timePassed / attackDuration;
+            
+            
+            //Gira o pivot
+            attackPivot.localRotation = Quaternion.Slerp(startRot, endRot, percent);
+            yield return null;
+        }
+        
+        //Fim do ataque
+        meleeHitbox.SetActive(false);
+        isAttacking = false;
+        
+        if(weaponTrail != null) weaponTrail.emitting = false;
+        attackPivot.localRotation = Quaternion.identity;
     }
 
     private void TryDash(InputAction.CallbackContext context)
@@ -368,18 +409,13 @@ public class PlayerController : MonoBehaviour
             }
         }
     }
-
-    private void EndAttack()
-    {
-        meleeHitbox.SetActive(false);
-        isAttacking = false;
-    }
-
+    
     public void TakeDamage(int damageAmount)
     {
         currentHealth -= damageAmount;
         Debug.Log("Vida restante: " + currentHealth);
 
+        if(GameJuice.instance!=null) GameJuice.instance.TriggerShake(1f);
         lastDamageTime = Time.time;
         healthRegenTimer = 0f;
         

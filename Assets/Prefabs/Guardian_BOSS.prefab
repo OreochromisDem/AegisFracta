@@ -153,6 +153,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
   xpOrbPrefab: {fileID: 1281104751401147746, guid: 7a3c67d73db709246904f016e08d75eb, type: 3}
+  enemyRenderer: {fileID: 7757359633979927077}
   maxHealth: 10
   currentHealth: 0
 --- !u!114 &4592731913299843062

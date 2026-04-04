@@ -1,8 +1,12 @@
 using UnityEngine;
-
+using System.Collections;
 public class EnemyHealth : MonoBehaviour
 {
     public GameObject xpOrbPrefab;
+
+    [Header("Game feel")] 
+    public Renderer enemyRenderer;
+    private Color originalColor;
 
     [Header("Atributos")] 
     public int maxHealth = 1;
@@ -11,6 +15,7 @@ public class EnemyHealth : MonoBehaviour
     void Start()
     {
         currentHealth = maxHealth;
+        if(enemyRenderer != null) originalColor = enemyRenderer.material.color;
     }
 
     public void TakeDamage(int damageAmount)
@@ -21,6 +26,17 @@ public class EnemyHealth : MonoBehaviour
         {
             Die();
         }
+
+        if (enemyRenderer != null) StartCoroutine(FlashWhite());
+    }
+
+    private IEnumerator FlashWhite()
+    {
+        enemyRenderer.material.color = Color.white;
+        
+        yield return new WaitForSecondsRealtime(0.1f);
+        
+        enemyRenderer.material.color = originalColor;
     }
 
     private void Die()
