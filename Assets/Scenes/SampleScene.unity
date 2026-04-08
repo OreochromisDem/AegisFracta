@@ -468,7 +468,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 15, y: 15}
+  m_SizeDelta: {x: 30, y: 30}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &57570158
 MonoBehaviour:
@@ -483,14 +483,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.9499881, b: 0, a: 0.7058824}
+  m_Color: {r: 0, g: 0, b: 0, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
+  m_Sprite: {fileID: 10915, guid: 0000000000000000f000000000000000, type: 0}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -4251,6 +4251,67 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1371909583}
   m_CullTransparentMesh: 1
+--- !u!1001 &1378547001
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -6964618960209057306, guid: 246c326d8acb9744b8e2f704e8192d8b, type: 3}
+      propertyPath: isBoss
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1677669427613183462, guid: 246c326d8acb9744b8e2f704e8192d8b, type: 3}
+      propertyPath: m_Name
+      value: Guardian_BOSS
+      objectReference: {fileID: 0}
+    - target: {fileID: 7268271516029269962, guid: 246c326d8acb9744b8e2f704e8192d8b, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -13.152208
+      objectReference: {fileID: 0}
+    - target: {fileID: 7268271516029269962, guid: 246c326d8acb9744b8e2f704e8192d8b, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 2.9999993
+      objectReference: {fileID: 0}
+    - target: {fileID: 7268271516029269962, guid: 246c326d8acb9744b8e2f704e8192d8b, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 18.478317
+      objectReference: {fileID: 0}
+    - target: {fileID: 7268271516029269962, guid: 246c326d8acb9744b8e2f704e8192d8b, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7268271516029269962, guid: 246c326d8acb9744b8e2f704e8192d8b, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7268271516029269962, guid: 246c326d8acb9744b8e2f704e8192d8b, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7268271516029269962, guid: 246c326d8acb9744b8e2f704e8192d8b, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7268271516029269962, guid: 246c326d8acb9744b8e2f704e8192d8b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7268271516029269962, guid: 246c326d8acb9744b8e2f704e8192d8b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7268271516029269962, guid: 246c326d8acb9744b8e2f704e8192d8b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 246c326d8acb9744b8e2f704e8192d8b, type: 3}
 --- !u!1 &1391810336
 GameObject:
   m_ObjectHideFlags: 0
@@ -5341,7 +5402,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1516ff54aef3d8f4c94b319c526115ce, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hitbox
-  attackDamage: 1
+  attackDamage: 10
 --- !u!65 &1780387340
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -6272,3 +6333,4 @@ SceneRoots:
   - {fileID: 642941960}
   - {fileID: 965938136}
   - {fileID: 807187713}
+  - {fileID: 1378547001}

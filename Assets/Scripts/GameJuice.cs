@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections;
 using Unity.Cinemachine;
+using UnityEngine.InputSystem;
 
 
 public class GameJuice : MonoBehaviour
@@ -27,7 +28,6 @@ public class GameJuice : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        
     }
 
     public void TriggerHitStop(float duration = 0.05f)
