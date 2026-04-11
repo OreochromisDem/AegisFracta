@@ -5,6 +5,7 @@ public class EnemySpawner : MonoBehaviour
     [Header("Config de horda")] 
     public GameObject minionPrefab;
     public GameObject bossPrefab;
+    public GameObject rangedPrefab;
     public Transform[] spawnPoints;
     public float timeBetweenSpawns = 3f;
     public int maxMinionsOnScreen = 10;
@@ -21,19 +22,30 @@ public class EnemySpawner : MonoBehaviour
 
     void SpawnMinion()
     {
-        //Limite
+        // Limite
         if (currentMinions >= maxMinionsOnScreen) return;
         
-        //Sorteia um numero
+        // Sorteia um ponto e cria a posição final com o Offset
         int randomIndex = Random.Range(0, spawnPoints.Length);
         Transform chosenPoint = spawnPoints[randomIndex];
         
         Vector3 randomOffSet = new Vector3(Random.Range(-2f,2f), 0f, Random.Range(-2f,2f));
         Vector3 finalPosition = chosenPoint.position + randomOffSet;
         
-        //Cria o clone do minion sorteado
-        Instantiate(minionPrefab, finalPosition, chosenPoint.rotation);
+        // --- A MÁGICA DA PROBABILIDADE ---
+        // Joga um dado de 0 a 100
+        int chance = Random.Range(0, 100);
+
+        if (chance < 30) // 30% de chance de ser um Atirador
+        {
+            Instantiate(rangedPrefab, finalPosition, chosenPoint.rotation);
+        }
+        else // 70% de chance de ser o Minion Corpo a Corpo normal
+        {
+            Instantiate(minionPrefab, finalPosition, chosenPoint.rotation);
+        }
         
+        // Agora sim a conta bate perfeitamente, pois só 1 monstro foi criado!
         currentMinions++;
     }
 

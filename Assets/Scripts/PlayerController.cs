@@ -21,7 +21,12 @@ public class PlayerController : MonoBehaviour
     public AudioSource bgmSource;
     public float stepInterval = 0.2f;
     private float stepTimer = 0f;
-
+    
+    
+    [Header("Visual effects")]
+    public GameObject bloodParticlePrefab;
+    
+    
     [Header("References")]
     public CharacterController controller;
 
@@ -44,7 +49,7 @@ public class PlayerController : MonoBehaviour
     public float staminaRegenRate = 20f;
     public Image StaminaBarFill;
 
-    [Header("Regenation Settings")] 
+    [Header("Regeneration Settings")] 
     public float timeToRegenOneHeart = 5f;
     public float delayAfterDamage = 3;
     private float lastDamageTime = 0f;
@@ -414,6 +419,12 @@ public class PlayerController : MonoBehaviour
     {
         currentHealth -= damageAmount;
         Debug.Log("Vida restante: " + currentHealth);
+
+        if (bloodParticlePrefab != null)
+        {
+            Vector3 spawnPos = transform.position + new Vector3(0,1f,0);
+            Instantiate(bloodParticlePrefab, spawnPos, Quaternion.identity);
+        }
 
         if(GameJuice.instance!=null) GameJuice.instance.TriggerShake(1f);
         lastDamageTime = Time.time;

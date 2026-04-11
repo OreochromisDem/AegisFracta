@@ -6,6 +6,8 @@ TagManager:
   tags:
   - Artifact
   - Enemy
+  - Projectile
+  - Weapon
   layers:
   - Default
   - TransparentFX

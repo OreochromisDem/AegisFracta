@@ -175,5 +175,6 @@ MonoBehaviour:
   enemyRenderer: {fileID: 7757359633979927077}
   bloodParticlePrefab: {fileID: 2214249274067227077, guid: 12224bb715c862a46bb55d8d8f3d607a, type: 3}
   floatingTextPrefab: {fileID: 2557275750285504725, guid: 25fe54bebec5a1e4185d2ea73e0c2e09, type: 3}
-  maxHealth: 10
+  maxHealth: 1
   currentHealth: 0
+  isBoss: 0

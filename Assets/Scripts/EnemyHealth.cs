@@ -10,6 +10,7 @@ public class EnemyHealth : MonoBehaviour
     [Header("Game feel")] 
     public Renderer enemyRenderer;
     private Color originalColor;
+    private string colorPropertyName = "_BaseColor";
     public GameObject bloodParticlePrefab;
     public GameObject floatingTextPrefab;
 
@@ -24,14 +25,44 @@ public class EnemyHealth : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        currentHealth = maxHealth;
-        if(enemyRenderer != null) originalColor = enemyRenderer.material.color;
+        
+       
         
         agent = GetComponent<NavMeshAgent>();
         
         //Procura o jogador na cena
         GameObject p = GameObject.FindGameObjectWithTag("Player");
         if (p != null) player = p.transform;
+        
+        PlayerController playerScript = p.GetComponent<PlayerController>();
+        if (playerScript != null)
+        {
+            int bonusHealth = (playerScript.currentWave - 1) / 2;
+            maxHealth += bonusHealth;
+
+            if (agent != null)
+            {
+                agent.speed += (playerScript.currentWave * 0.15f);
+            }
+                
+        }
+        
+        currentHealth = maxHealth;
+        if (enemyRenderer != null)
+        {
+            //Checa se o shader novo usa "_BaseColor" em vez de "_Color"
+            if (enemyRenderer.material.HasProperty(colorPropertyName))
+            {
+                originalColor = enemyRenderer.material.GetColor(colorPropertyName);
+            }
+            else
+            {
+                // Se não achar, salva a cor branca por padrão e AVISA no console sem travar o jogo!
+                Debug.LogWarning($"Atenção: O Shader não usa o nome '{colorPropertyName}'. O monstro não vai piscar direito.");
+                originalColor = Color.white; 
+            }
+        }
+        
     }
 
     public void TakeDamage(int damageAmount)
@@ -68,12 +99,14 @@ public class EnemyHealth : MonoBehaviour
 
     private IEnumerator FlashWhite()
     {
-        enemyRenderer.material.color = Color.white;
-        
-        yield return new WaitForSecondsRealtime(0.1f);
-        
-        enemyRenderer.material.color = originalColor;
+        if (enemyRenderer != null && enemyRenderer.material.HasProperty(colorPropertyName))
+        {
+            enemyRenderer.material.SetColor(colorPropertyName, Color.white);
+            yield return new WaitForSecondsRealtime(0.1f);
+            enemyRenderer.material.SetColor(colorPropertyName, originalColor);
+        }
     }
+   
 
     private IEnumerator ApplyKnockback()
     {
