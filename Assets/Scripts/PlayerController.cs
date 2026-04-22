@@ -33,7 +33,8 @@ public class PlayerController : MonoBehaviour
     [Header("Health System")] 
     public int maxHealth = 3;
     public int currentHealth;
-    public Image[] heartImages;
+    public Material healthOrbMaterial;
+    public TextMeshProUGUI healthText;
     
     [Header("Dash Settings")]
     public float dashSpeed = 15f;
@@ -132,6 +133,7 @@ public class PlayerController : MonoBehaviour
         Cursor.visible = false;
         
         RespawnArtifact();
+        UpdateHealthUI();
     }
     
     private void OnEnable()
@@ -487,18 +489,17 @@ public class PlayerController : MonoBehaviour
 
     public void UpdateHealthUI()
     {
-       //Passa por todos os corações da nossa lista
-       for (int i = 0; i < heartImages.Length; i++)
-       {
-           if (i < currentHealth)
-           {
-               heartImages[i].enabled = true;
-           }
-           else
-           {
-               heartImages[i].enabled= false;
-           }
-       }
+        if (healthOrbMaterial != null)
+        {
+            float fillValue = (float)currentHealth / maxHealth;
+            
+            healthOrbMaterial.SetFloat("_FillAmount", fillValue);
+
+            if (healthText != null)
+            {
+                healthText.text = currentHealth + "/" + maxHealth;
+            }
+        }
     }
     
     public void UpdateXpUI()
