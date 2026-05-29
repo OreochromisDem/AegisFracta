@@ -29,6 +29,7 @@ public class PlayerController : MonoBehaviour
     
     [Header("References")]
     public CharacterController controller;
+    public Animator animator;
 
     [Header("Health System")] 
     public int maxHealth = 3;
@@ -74,9 +75,12 @@ public class PlayerController : MonoBehaviour
     public GameObject artifactPrefab;
     public Transform[] artifactSpawnPoints;
     public int currentWave = 1;
-        
-    
 
+    [Header("Attack Settings")] 
+    public float attackWindUp = 0.2f;
+
+    public float attackDuration = 0.15f;
+    public float attackCooldown = 0.8f;
     [Header("UI Settings")]
     public GameObject interactUI;
     public GameObject winPanel;
@@ -88,8 +92,8 @@ public class PlayerController : MonoBehaviour
     private GameObject artifactNearMe;
     public GameObject meleeHitbox;
     public Transform attackPivot;
-    public float attackDuration = 0.2f;
     private bool isAttacking = false;
+    private Coroutine attackCoroutine;
     public TrailRenderer weaponTrail;
 
     [Header("Game State")] public bool hasArtifact = false;
@@ -107,7 +111,8 @@ public class PlayerController : MonoBehaviour
         currentStamina = maxStamina;
         
         controller = GetComponent<CharacterController>();
-        
+        animator = GetComponentInChildren<Animator>()
+            ;
         // Inicializa a classe de inputs gerada
         inputActions = new ();
 
@@ -171,7 +176,16 @@ public class PlayerController : MonoBehaviour
     private void HandleMovement()
     {
         if (Camera.main == null || playerModel == null) return;
-        if (!isAttacking)
+        if (isAttacking)
+        {
+            if (animator != null)
+            {
+                animator.SetFloat("InputX",0f);
+                animator.SetFloat("InputY", 0f);
+            }
+
+            return;
+        }
         {
             if (isDashing)
             {
@@ -201,6 +215,12 @@ public class PlayerController : MonoBehaviour
 
         controller.Move(moveDir * (moveSpeed * Time.deltaTime));
 
+        if (animator != null)
+        {
+            animator.SetFloat("InputX", moveInput.x);
+            animator.SetFloat("InputY", moveInput.y);
+        }
+
         if (moveDir.magnitude > 0.1f && !isAttacking)
         {
             stepTimer -= Time.deltaTime;
@@ -227,10 +247,9 @@ public class PlayerController : MonoBehaviour
 
         }
 
-        // Rotaciona apenas se houver movimento
-        if (!isAttacking && moveDir.sqrMagnitude > 0.05f)
+        if (!isAttacking && camForward.sqrMagnitude > 0.05f)
         {
-            Quaternion targetRotation = Quaternion.LookRotation(moveDir);
+            Quaternion targetRotation = Quaternion.LookRotation(camForward);
             playerModel.rotation = Quaternion.Slerp(playerModel.rotation, targetRotation, rotationSpeed * Time.deltaTime);
         }
     }
@@ -328,8 +347,15 @@ public class PlayerController : MonoBehaviour
     private void TryAttack(InputAction.CallbackContext context)
     {
         // Só ataca se não estivermos no meio de um ataque e se a Hitbox existir
-        if (!isAttacking && !isDashing && meleeHitbox != null && attackPivot != null)
+        if (!isAttacking && meleeHitbox != null)
         {
+            if (isDashing)
+            {
+                isDashing = false;
+                dashTimer = 0f;
+            }
+            isAttacking = true;
+            
             Vector3 camForward = cameraMainTransform.forward;
             camForward.y = 0;
             camForward.Normalize();
@@ -339,65 +365,65 @@ public class PlayerController : MonoBehaviour
                 playerModel.rotation = Quaternion.LookRotation(camForward);
                 
             }
-            
-            isAttacking = true;
-            if (audioSource != null && attackSound != null)
-            {
-                audioSource.PlayOneShot(attackSound, 0.8f);
-            }
-
-            if (weaponTrail != null)
-            {
-                weaponTrail.Clear();
-                weaponTrail.emitting = true;
-            }
-
-            StartCoroutine(SwingHitbox());
+            if(animator != null) animator.SetTrigger("Attack");
+            attackCoroutine = StartCoroutine(AttackRoutine());
 
         }
     }
 
-    private IEnumerator SwingHitbox()
+    private IEnumerator AttackRoutine()
     {
-        float timePassed = 0f;
+        // 1. PREPARAÇÃO (WindUp): A animação começou, ela está levantando a arma. (Sem dano ainda)
+        yield return new WaitForSeconds(attackWindUp);
         
-        //Posição inicial, o braço atras na direita
-        Quaternion startRot = Quaternion.Euler(0, 90f, 0);
-        
-        //Posição final : o braço cruzando para a esquerda
-        Quaternion endRot = Quaternion.Euler(0, -90f, 0);
-        
-        //Prepara o ataque garantindo que o eixo esta na posição inicial
-        attackPivot.localRotation = startRot;
+        // 2. O IMPACTO: A lâmina desceu! Toca o som, liga o rastro e ativa o dano.
+        if (audioSource != null && attackSound != null)
+        {
+            audioSource.PlayOneShot(attackSound, 0.8f);
+        }
+        if (weaponTrail != null) weaponTrail.emitting = true;
         meleeHitbox.SetActive(true);
         
-        //Faz o movimento de varredura durar exatos attackDuration
-        while (timePassed < attackDuration)
+        // 3. DURAÇÃO: O tempo que a lâmina passa cortando o ar
+        yield return new WaitForSeconds(attackDuration);
+        
+        // 4. DESLIGA O DANO: O corte acabou, desliga a hitbox e o rastro.
+        meleeHitbox.SetActive(false);
+        if (weaponTrail != null) weaponTrail.emitting = false;
+
+        // 5. RECUPERAÇÃO: Calcula o tempo que falta para a animação acabar totalmente
+        float recoveryTime = attackCooldown - attackWindUp - attackDuration;
+        if (recoveryTime > 0)
         {
-            timePassed += Time.deltaTime;
-            float percent = timePassed / attackDuration;
-            
-            
-            //Gira o pivot
-            attackPivot.localRotation = Quaternion.Slerp(startRot, endRot, percent);
-            yield return null;
+            yield return new WaitForSeconds(recoveryTime);
         }
         
-        //Fim do ataque
-        meleeHitbox.SetActive(false);
+        // 6. FIM: Libera o jogador para andar novamente
         isAttacking = false;
-        
-        if(weaponTrail != null) weaponTrail.emitting = false;
-        attackPivot.localRotation = Quaternion.identity;
     }
 
     private void TryDash(InputAction.CallbackContext context)
     {
         if(!isDashing && currentStamina >= dashStaminaCost)
         {
+            if (!isDashing && currentStamina >= dashStaminaCost)
+            {
+                //Attack cancel
+                if (isAttacking)
+                {
+                    if(attackCoroutine != null) StopCoroutine(attackCoroutine);
+                    
+                    if(meleeHitbox != null) meleeHitbox.SetActive(false);
+                    if (weaponTrail != null) weaponTrail.emitting = false;
+                    
+                    isAttacking = false;
+                }
+            }
             currentStamina -= dashStaminaCost;
             isDashing = true;
             dashTimer = dashDuration;
+            
+            if(animator != null) animator.SetTrigger("Dash");
             
             //Calcula a direção baseada na camera
             Vector3 camForward = cameraMainTransform.forward;
