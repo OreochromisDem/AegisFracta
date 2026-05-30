@@ -123,7 +123,7 @@ MonoBehaviour:
   patrolRadius: 10
   patrolWaitTime: 2
   meleeRange: 2.5
-  meleeWindUp: 0.5
+  meleeWindUp: 0.7
   meleeCooldown: 1.5
   chargeRange: 8
   windUpTime: 0.1

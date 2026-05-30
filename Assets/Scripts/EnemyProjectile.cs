@@ -8,6 +8,7 @@ public class EnemyProjectile : MonoBehaviour
     
     public GameObject impactEffect;
     public GameObject parryPrefab;
+    private bool hasCollided = false;
     
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -23,8 +24,16 @@ public class EnemyProjectile : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
+       
         if (other.CompareTag("Enemy") || other.CompareTag("Projectile")) return;
 
+       
+        if (other.isTrigger && !other.CompareTag("Player") && !other.CompareTag("Weapon")) return;
+
+        if (hasCollided) return;
+        hasCollided = true;
+
+        // 3. SISTEMA DE PARRY
         if (other.CompareTag("Weapon"))
         {
             if (parryPrefab != null)
@@ -35,6 +44,7 @@ public class EnemyProjectile : MonoBehaviour
             return;
         }
 
+      
         if (other.CompareTag("Player"))
         {
             PlayerController player = other.GetComponent<PlayerController>();
@@ -42,19 +52,19 @@ public class EnemyProjectile : MonoBehaviour
             {
                 player.TakeDamage(damage);
             }
-        }
-        else
-        {
-            if (impactEffect != null)
-            {
-                Instantiate(impactEffect, transform.position, transform.rotation);
-            }
+            Destroy(gameObject); 
+            return;
         }
         
-        Destroy(gameObject);
+        if (impactEffect != null)
+        {
+            Instantiate(impactEffect, transform.position, transform.rotation);
+        }
+        
+        Destroy(gameObject); 
+    }
         
         
     }
     
-    
-}
+
