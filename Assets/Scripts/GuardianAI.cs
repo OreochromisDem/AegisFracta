@@ -1,3 +1,4 @@
+using System.Collections;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
@@ -23,12 +24,16 @@ public class GuardianAI : MonoBehaviour
     public int damage = 1;
     public float attackCooldown = 1.5f;
     private float lastAttackTime = 0f;
+    public float attackWindUp = 0.5f;
+    private bool isAttacking = false;
     
     private PlayerController playerScript;
     private NavMeshAgent agent;
+    private Animator animator;
     
     void Start()
     {
+        animator = GetComponentInChildren<Animator>();
         agent = GetComponent<NavMeshAgent>();
 
         startPosition = transform.position;
@@ -50,11 +55,18 @@ public class GuardianAI : MonoBehaviour
     {
         if (player == null || playerScript == null) return;
 
+        if (animator != null)
+        {
+            animator.SetFloat("Speed", agent.velocity.magnitude);
+        }
+        
         if (!playerScript.enabled)
         {
             agent.isStopped = true;
             return;
         }
+
+        if (isAttacking) return;
         
         float distanceToPlayer = Vector3.Distance(transform.position, player.position);
 
@@ -131,8 +143,42 @@ public class GuardianAI : MonoBehaviour
         // Bate se o cooldown permitir
         if (Time.time >= lastAttackTime + attackCooldown)
         {
-            AttackPlayer();
+            StartCoroutine(AttackRoutine());
         }
+    }
+
+    private IEnumerator AttackRoutine()
+    {
+        isAttacking = true;
+        lastAttackTime = Time.time;
+
+        // 1. Mira no jogador antes de bater
+        Vector3 direction = (player.position - transform.position).normalized;
+        direction.y = 0;
+        transform.rotation = Quaternion.LookRotation(direction);
+
+        // 2. Dispara a animação no Animator Mestre
+        if (animator != null) animator.SetTrigger("Attack_Normal");
+
+        // 3. Espera a antecipação do golpe
+        yield return new WaitForSeconds(attackWindUp);
+
+        // 4. Calcula a distância DE NOVO. Se o jogador fugiu no meio da animação, o ataque erra!
+        float currentDistance = Vector3.Distance(transform.position, player.position);
+        if (currentDistance <= attackRange + 0.5f) // Margem de acerto para não ser frustrante
+        {
+            playerScript.TakeDamage(damage);
+        }
+
+        // 5. Espera o resto da animação terminar
+        float recoveryTime = attackCooldown - attackWindUp;
+        if (recoveryTime > 0)
+        {
+            yield return new WaitForSeconds(recoveryTime);
+        }
+
+        // Libera o monstro para andar novamente
+        isAttacking = false;
     }
 
     private void SetNewPatrolDestination()

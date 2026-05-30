@@ -27,7 +27,7 @@ public class UpgradeManager : MonoBehaviour
                 player.UpdateHealthUI();
                 break;
             case 2: //DMG
-                if (playerHitbox != null) playerHitbox.attackDamage += 1;
+                if (player!= null) player.attackDamage += 1;
                 break;
             case 3: //Stamina
                 player.dashStaminaCost -= 10f;

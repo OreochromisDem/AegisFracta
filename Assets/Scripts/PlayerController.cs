@@ -69,6 +69,8 @@ public class PlayerController : MonoBehaviour
     public Image xpBarFill;
 
     public float magnetRadius = 3f;
+
+    public int attackDamage = 1;
     
     
     [Header("Core loop - Extraction")]

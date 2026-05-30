@@ -4,8 +4,8 @@ using System.Collections;
 
 public class MiniBossAI : MonoBehaviour
 {
-    // A Máquina de Estados do Boss!
-    public enum AIState { Patrol, Chase, Charge }
+    
+    public enum AIState { Patrol, Chase, Charge, MeleeAttack }
     public AIState currentState = AIState.Patrol;
 
     [Header("Base configuration")] 
@@ -14,7 +14,6 @@ public class MiniBossAI : MonoBehaviour
     
     [Header("Audio")]
     public AudioSource audioSource;
-
     public AudioClip roarSound;
     public AudioClip dashSound;
 
@@ -25,29 +24,41 @@ public class MiniBossAI : MonoBehaviour
     private float waitTimer = 0f;
     private Vector3 startPosition;
 
-    [Header("Chase configuration")] 
+    [Header("Melee Attack configuration")] 
+    public float meleeRange = 2.5f;     
+    public float meleeWindUp = 0.5f;   
+    public float meleeCooldown = 1.5f;  
+    private float nextMeleeTime = 0f;
+
+    [Header("Charge configuration")] 
     public float chargeRange = 8f; 
     public float windUpTime = 1f;
+    public float preparationTime = 1f;
     public float chargeSpeed = 20f;
     public float chargeDuration = 0.5f;
     public float cooldownTime = 3f; 
     
     private NavMeshAgent agent;
     private PlayerController playerScript;
+    private Animator animator; 
+    
     private bool isAttacking = false;
+    private bool isCharging = false; // NOVO: Para saber se ele está no meio do Dash
     private float normalSpeed;
     private float nextChargeTime = 0f;
     
-    private MeshRenderer meshRenderer;
+    private SkinnedMeshRenderer meshRenderer;
     private Color normalColor;
     
     void Start()
     {
         agent = GetComponent<NavMeshAgent>();
         normalSpeed = agent.speed;
-        startPosition = transform.position; // Grava a "casa" dele
+        startPosition = transform.position; 
         
-        meshRenderer = GetComponent<MeshRenderer>();
+        animator = GetComponentInChildren<Animator>();
+        meshRenderer = GetComponentInChildren<SkinnedMeshRenderer>();
+        
         if(meshRenderer != null) normalColor = meshRenderer.material.color;
        
         if (player == null)
@@ -76,19 +87,23 @@ public class MiniBossAI : MonoBehaviour
             }
         }
         
-        SetNewPatrolDestination(); // Começa a patrulhar
+        SetNewPatrolDestination(); 
     }
 
     void Update()
     {
         if(player == null || playerScript == null || !playerScript.enabled) return; 
         
-        // O ESCUDO DA COROUTINE: Se ele estiver voando/atacando, ignora a patrulha e a perseguição!
+        if (animator != null)
+        {
+            animator.SetFloat("Speed", agent.velocity.magnitude);
+        }
+
+        // Se ele estiver atacando, trava o cérebro
         if (isAttacking) return;
         
         float distance = Vector3.Distance(transform.position, player.position);
         
-        // O Cérebro da Máquina de Estados
         switch (currentState)
         {
             case AIState.Patrol:
@@ -98,19 +113,18 @@ public class MiniBossAI : MonoBehaviour
                 ChaseBehavior(distance);
                 break;
             case AIState.Charge:
-                // Entra aqui, inicia o ataque e o "isAttacking" vai travar o Update até acabar
                 StartCoroutine(ChargeAttack());
+                break;
+            case AIState.MeleeAttack:
+                StartCoroutine(MeleeAttackRoutine()); // NOVO: Chama a espadada
                 break;
         }
     }
-
-    // --- ESTADOS ---
 
     private void PatrolBehavior(float distanceToPlayer)
     {
         agent.isStopped = false;
 
-        // Se o jogador entrar no campo de visão, ruge e vai atrás!
         if (distanceToPlayer <= visionRange)
         {
             currentState = AIState.Chase;
@@ -134,7 +148,6 @@ public class MiniBossAI : MonoBehaviour
         agent.isStopped = false;
         agent.SetDestination(player.position);
         
-        // Se o jogador fugir para muito longe, o Boss volta a guardar o local dele
         if (distanceToPlayer > visionRange)
         {
             currentState = AIState.Patrol;
@@ -142,33 +155,74 @@ public class MiniBossAI : MonoBehaviour
             return;
         }
 
-        // Se chegou perto para o bote, e o fôlego (cooldown) recuperou
-        if (distanceToPlayer <= chargeRange && Time.time >= nextChargeTime)
+        // A LÓGICA DE DECISÃO DE ATAQUE:
+        // 1. Se estiver muito perto, dá a espadada (Ataque Normal)
+        if (distanceToPlayer <= meleeRange && Time.time >= nextMeleeTime)
+        {
+            currentState = AIState.MeleeAttack;
+        }
+        // 2. Se estiver na distância média e a investida estiver pronta, dá o Charge
+        else if (distanceToPlayer <= chargeRange && distanceToPlayer > meleeRange && Time.time >= nextChargeTime)
         {
             currentState = AIState.Charge;
         }
     }
 
+    // --- O ATAQUE CORPO A CORPO NORMAL ---
+    IEnumerator MeleeAttackRoutine()
+    {
+        isAttacking = true;
+        agent.isStopped = true;
+
+        // Vira pro jogador
+        Vector3 targetDirection = (player.position - transform.position).normalized;
+        transform.rotation = Quaternion.LookRotation(new Vector3(targetDirection.x, 0, targetDirection.z));
+
+        // Dispara o ataque normal no Animator
+        if (animator != null) animator.SetTrigger("Attack_Normal");
+
+        yield return new WaitForSeconds(meleeWindUp);
+
+        // Calcula a distância de novo. Se a Aiko deu dash, ela desvia da espadada!
+        float currentDistance = Vector3.Distance(transform.position, player.position);
+        if (currentDistance <= meleeRange + 0.5f) 
+        {
+            playerScript.TakeDamage(damage);
+        }
+
+        // Tempo de recuperação da animação (ajuste conforme a sua animação)
+        yield return new WaitForSeconds(1f);
+
+        nextMeleeTime = Time.time + meleeCooldown;
+        isAttacking = false;
+        currentState = AIState.Chase;
+    }
+
+    // --- O ATAQUE DE INVESTIDA (CHARGE) ---
     IEnumerator ChargeAttack()
     {
         isAttacking = true;
         agent.isStopped = true; 
         
-        // Preparation
+        // 1. O AVISO PARA O JOGADOR (Fica vermelho, ruge e mira)
         if(meshRenderer != null) meshRenderer.material.color = Color.red;
-        
         if(audioSource != null && roarSound != null) audioSource.PlayOneShot(roarSound,1f);
-        
         if(GameJuice.instance != null) GameJuice.instance.TriggerShake(0.5f);
         
         Vector3 targetDirection = (player.position - transform.position).normalized;
         transform.rotation = Quaternion.LookRotation(new Vector3(targetDirection.x, 0, targetDirection.z));
         
+        // NOVO: Espera o tempo de aviso (ex: 1 segundo) com o Boss travado encarando a Aiko
+        yield return new WaitForSeconds(preparationTime);
+
+        // 2. DISPARA A ANIMAÇÃO
+        if (animator != null) animator.SetTrigger("Attack_Charge");
+        
+        // Espera o seu tempo perfeito de 0.1s para o pé dele sair do chão
         yield return new WaitForSeconds(windUpTime);
         
-        // Action
+        // 3. O VOO (CHARGE)
         if(meshRenderer != null) meshRenderer.material.color = normalColor;
-
         if (audioSource != null && dashSound != null) audioSource.PlayOneShot(dashSound,1f);
         
         Vector3 targetPosition  = player.position;
@@ -178,19 +232,19 @@ public class MiniBossAI : MonoBehaviour
         agent.isStopped = false;
         agent.SetDestination(targetPosition);
         
+        isCharging = true; 
+        
         yield return new WaitForSeconds(chargeDuration);
         
-        // Recovery
+        isCharging = false; 
+        
         agent.speed = normalSpeed;
         agent.acceleration = 8f;
         nextChargeTime = Time.time + cooldownTime;
         
-        // TERMINOU O ATAQUE: Libera o Boss para voltar a perseguir
         isAttacking = false;
         currentState = AIState.Chase;
     }
-
-    // --- APOIO ---
 
     private void SetNewPatrolDestination()
     {
@@ -206,13 +260,14 @@ public class MiniBossAI : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Player") && playerScript != null)
+        // NOVO: Agora ele só dá dano de esbarrão se estiver no meio do voo do Charge!
+        if (isCharging && other.CompareTag("Player") && playerScript != null)
         {
             playerScript.TakeDamage(damage);
+            isCharging = false; // Garante que só bate uma vez por voo
         }
     }
 
-    // O Bônus Visual para o Professor ver
     private void OnDrawGizmos()
     {
         Gizmos.color = Color.yellow;
@@ -220,6 +275,10 @@ public class MiniBossAI : MonoBehaviour
 
         Gizmos.color = new Color(1f, 0.5f, 0f); 
         Gizmos.DrawWireSphere(transform.position, chargeRange);
+
+        // NOVO: Bolha vermelha para vermos o alcance da espadada
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(transform.position, meleeRange);
 
         if (Application.isPlaying)
         {

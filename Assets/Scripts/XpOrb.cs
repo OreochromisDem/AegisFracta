@@ -23,15 +23,19 @@ public class XpOrb : MonoBehaviour
     {
         if (playerTransform == null || playerScript == null) return;
         
-        //Calcula a distancia entre a esfera e o jogador
-        float distance =  Vector3.Distance(transform.position, playerTransform.position);
+        // 1. Cria um alvo imaginário no centro do corpo do jogador (Y + 1)
+        Vector3 targetPos = playerTransform.position + Vector3.up * 1f;
+
+        // 2. Calcula a distância entre a esfera e o jogador
+        float distance =  Vector3.Distance(transform.position, targetPos);
         
-        //Se o jogador entrou no raio do imã
+        // 3. Se o jogador entrou no raio do ímã
         if (distance <= playerScript.magnetRadius || isMagnetic)
         {
             isMagnetic = true;
             
-            transform.position = Vector3.MoveTowards(transform.position, playerTransform.position, moveSpeed * Time.deltaTime);
+            // Move em direção ao peito (targetPos) e não ao chão
+            transform.position = Vector3.MoveTowards(transform.position, targetPos, moveSpeed * Time.deltaTime);
             
             moveSpeed += 15f * Time.deltaTime;
         }
